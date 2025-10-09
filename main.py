@@ -2,10 +2,11 @@ import os
 import argparse
 import yaml
 import logging
-from ultralytics import YOLO # type: ignore
+from ultralytics import YOLO  # type: ignore
 
-from utils import setup_logging, load_image, save_image
-from processing import process_image_with_ml
+from utils.logging_utils import setup_logging
+from utils.file_utils import load_image, save_image
+from core.pipeline import process_image_with_ml
 
 
 def main(args):
@@ -14,7 +15,7 @@ def main(args):
         with open(args.config, "r") as f:
             config = yaml.safe_load(f)
     except FileNotFoundError:
-        logging.error(f"Configuration file not found at: {args.config}")
+        logging.error(f"Configuration file not found: {args.config}")
         return
 
     setup_logging(config.get("debug_mode", False))
@@ -23,15 +24,12 @@ def main(args):
         logging.info(f"Loading model from: {args.model}")
         model = YOLO(args.model)
     except Exception as e:
-        logging.error(
-            f"Failed to load the model file. Ensure the path is correct. Error: {e}"
-        )
+        logging.error(f"Failed to load model file: {e}")
         return
 
     if not os.path.isdir(args.input_dir):
         logging.error(f"Input directory not found: {args.input_dir}")
         return
-
     os.makedirs(args.output_dir, exist_ok=True)
 
     for filename in os.listdir(args.input_dir):
@@ -43,8 +41,7 @@ def main(args):
             if image is None:
                 continue
 
-            # The core logic is now modular and lives in 'processing.py'
-            final_panels = process_image_with_ml(image, model, config)
+            final_panels = process_image_with_ml(image, model, config, filename)
 
             if final_panels:
                 base_name, ext = os.path.splitext(filename)
@@ -55,7 +52,7 @@ def main(args):
                     )
                     save_image(panel, output_path)
                 logging.info(
-                    f"Successfully processed and saved 4 panels for {filename}."
+                    f"Successfully processed and saved {len(final_panels)} panels for {filename}."
                 )
             else:
                 logging.warning(f"Could not process {filename}, skipping.")
@@ -66,22 +63,16 @@ if __name__ == "__main__":
         description="Split composite images using a YOLOv8 model."
     )
     parser.add_argument(
-        "--input-dir",
-        type=str,
-        required=True,
-        help="Directory containing input images.",
+        "--input-dir", type=str, required=True, help="Directory for input images."
     )
     parser.add_argument(
-        "--output-dir",
-        type=str,
-        required=True,
-        help="Directory to save the split images.",
+        "--output-dir", type=str, required=True, help="Directory for output images."
     )
     parser.add_argument(
         "--model",
         type=str,
         default="models/best.pt",
-        help="Path to the trained YOLOv8 model file.",
+        help="Path to the trained model file.",
     )
     parser.add_argument(
         "--config",
