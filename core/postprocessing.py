@@ -5,56 +5,58 @@ from typing import List, Tuple
 from utils.file_utils import Image
 
 
-# --- Modify the return type ---
-def centered_overscan_crop(
+# --- THE DEFINITIVE, FINAL POST-PROCESSING FUNCTION ---
+def crop_and_pad_panels(
     original_image: Image,
     panel_boxes: List[Tuple[int, int, int, int]],
-) -> Tuple[
-    List[Image], List[Tuple[int, int, int, int]]
-]:  # <-- Return both images and boxes
+) -> List[Image]:
     """
-    Calculates and performs a quadrant-constrained overscan crop.
-    Returns the cropped panels AND the coordinates of the crop boxes used.
+    Creates perfectly seamless, uniform-sized panels by cropping the detected
+    panels and padding them to a uniform size using border replication.
     """
+    # 1. Get the four high-quality, tight crops from the model's detections.
+    cropped_panels = [
+        original_image[y : y + h, x : x + w]
+        for x, y, w, h in panel_boxes
+        if w > 0 and h > 0
+    ]
+
+    if not cropped_panels:
+        logging.warning("Post-processing failed: All detected panels were empty.")
+        return []
+
+    # 2. Determine the target uniform size from the largest panel.
     try:
-        max_w = max(w for x, y, w, h in panel_boxes if w > 0)
-        max_h = max(h for x, y, w, h in panel_boxes if h > 0)
+        max_w = max(p.shape[1] for p in cropped_panels)
+        max_h = max(p.shape[0] for p in cropped_panels)
+        logging.info(f"Determined uniform target size: {max_w}x{max_h}.")
     except ValueError:
-        return [], []  # Return empty lists on failure
+        logging.error("Could not determine max panel dimensions.")
+        return []
 
     final_panels = []
-    final_crop_boxes = []  # <-- List to store the crop coordinates
-    img_h, img_w, _ = original_image.shape
-    center_line_x, center_line_y = img_w // 2, img_h // 2
+    for panel in cropped_panels:
+        # 3. For each panel, calculate the padding needed to reach the target size.
+        current_h, current_w, _ = panel.shape
+        pad_top = (max_h - current_h) // 2
+        pad_bottom = max_h - current_h - pad_top
+        pad_left = (max_w - current_w) // 2
+        pad_right = max_w - current_w - pad_left
 
-    for i, (x, y, w, h) in enumerate(panel_boxes):
-        if w == 0 or h == 0:
-            continue
+        # 4. Apply the padding using BORDER_REPLICATE for a seamless result.
+        try:
+            padded_panel = cv2.copyMakeBorder(
+                panel,
+                pad_top,
+                pad_bottom,
+                pad_left,
+                pad_right,
+                cv2.BORDER_REPLICATE,  # This method repeats the edge pixels.
+            )
+            final_panels.append(padded_panel)
+        except Exception as e:
+            logging.error(f"Failed to pad panel: {e}")
+            # As a fallback, create a blank image of the target size
+            final_panels.append(np.zeros((max_h, max_w, 3), dtype=np.uint8))
 
-        center_x, center_y = x + w // 2, y + h // 2
-        new_x, new_y = center_x - (max_w // 2), center_y - (max_h // 2)
-
-        # (The quadrant-constrained logic remains the same)
-        if i < 2:
-            if new_y + max_h > center_line_y:
-                new_y = center_line_y - max_h
-        else:
-            if new_y < center_line_y:
-                new_y = center_line_y
-        if i % 2 == 0:
-            if new_x + max_w > center_line_x:
-                new_x = center_line_x - max_w
-        else:
-            if new_x < center_line_x:
-                new_x = center_line_x
-
-        new_x, new_y = max(0, new_x), max(0, new_y)
-
-        # Store the final calculated crop box
-        final_crop_box = (new_x, new_y, max_w, max_h)
-        final_crop_boxes.append(final_crop_box)
-
-        final_panel = original_image[new_y : new_y + max_h, new_x : new_x + max_w]
-        final_panels.append(final_panel)
-
-    return final_panels, final_crop_boxes  # <-- Return both
+    return final_panels
