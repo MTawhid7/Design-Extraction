@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+venv/
+*.env
+
+# IDE / Editor specific
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Output Directories (Don't commit generated images)
+output_results/
+
+# It's good practice to not commit datasets or large model files directly
+# Instead, provide instructions on how to obtain them.
+input_images/
+models/best.pt
+
+# If you have local configs or secrets
+config.local.yaml
+*.secret
