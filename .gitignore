@@ -25,3 +25,5 @@ models/best.pt
 # If you have local configs or secrets
 config.local.yaml
 *.secret
+
+.DS_Store
