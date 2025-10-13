@@ -5,13 +5,13 @@ from ultralytics import YOLO  # type: ignore
 from utils.file_utils import Image
 
 # --- Import the new, correct function ---
-from .postprocessing import crop_and_pad_panels
+from .postprocessing import resize_and_pad_panels
 
 
 def process_image_with_ml(
     image: Image, model: YOLO, config: dict, filename: str
 ) -> Optional[List[Image]]:
-    """Main processing pipeline using the ML model and Crop-and-Pad post-processing."""
+    """Main processing pipeline using the ML model and Resize-and-Pad post-processing."""
     logging.info("Running model inference...")
     original_h, original_w = image.shape[:2]
     input_size = config.get("inference_image_size", 800)
@@ -46,9 +46,10 @@ def process_image_with_ml(
     scaled_boxes = sorted(scaled_boxes, key=lambda b: (b[1], b[0]))
     panel_boxes_xywh = [(x1, y1, x2 - x1, y2 - y1) for x1, y1, x2, y2 in scaled_boxes]
 
-    logging.info("Applying crop-and-pad post-processing...")
+    logging.info("Applying resize-and-pad to fixed size...")
 
     # --- Call the final, definitive post-processing function ---
-    final_panels = crop_and_pad_panels(image, panel_boxes_xywh)
+    target_size = config.get("output_size", 512)
+    final_panels = resize_and_pad_panels(image, panel_boxes_xywh, target_size)
 
     return final_panels

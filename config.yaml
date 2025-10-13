@@ -4,7 +4,7 @@
 # The confidence threshold below which detections will be ignored.
 # A value of 0.5 means the model must be at least 50% sure.
 confidence_threshold: 0.5
-inference_image_size: 640
+inference_image_size: 800
 # Non-Max Suppression (NMS) IOU threshold. Helps remove overlapping boxes.
 # A lower value is stricter. 0.7 is a good default.
 iou_threshold: 0.7
@@ -14,6 +14,8 @@ iou_threshold: 0.7
 # ----------------------------------------------------
 # The aesthetic pixel border to add around the final centered subject.
 padding: 30
+# The final, fixed dimension for all output images (e.g., 512 for 512x512).
+output_size: 512
 
 # The Canny edge detection threshold used by the subject finder.
 canny_threshold: 30
