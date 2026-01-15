@@ -1,0 +1,41 @@
+# train_config.yaml
+# -------------------
+# BRIXEL TRAINING CONFIGURATION
+# -------------------
+
+# Model configuration
+model_name: "dinov3_vitb16"
+mode: "adapter"  # Options: 'adapter' or 'full'
+num_classes: 150  # Number of segmentation classes in your dataset
+
+# Optional: Path to custom DINOv3 weights
+weights_path: null  # e.g., "weights/dinov3_vitb16.pth"
+
+# Dataset paths
+# Expected structure:
+#   train_images/ -> contains training images
+#   train_labels/ -> contains corresponding label masks
+#   val_images/ -> contains validation images
+#   val_labels/ -> contains corresponding label masks
+train_images: "data/train/images"
+train_labels: "data/train/labels"
+val_images: "data/val/images"
+val_labels: "data/val/labels"
+
+# Training hyperparameters
+batch_size: 8
+epochs: 100
+learning_rate: 0.0001
+image_size: 518  # Input image size (square)
+
+# Output
+output_dir: "checkpoints"
+save_freq: 10  # Save checkpoint every N epochs
+
+# Notes:
+# - Label images should be single-channel PNGs with pixel values representing class IDs (0 to num_classes-1)
+# - Use 255 as ignore_index for unlabeled pixels
+# - Smaller batch_size if you run out of GPU memory
+# - For ADE20K, use num_classes: 150
+# - For Cityscapes, use num_classes: 19
+# - For COCO-Stuff, use num_classes: 171

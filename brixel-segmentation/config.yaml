@@ -1,0 +1,34 @@
+# config.yaml
+# -------------------
+# BRIXEL CONFIGURATION
+# -------------------
+
+# Model settings
+model_name: "dinov3_vitb16"  # Options: dinov3_vitb16, dinov3_vitl16, dinov3_vitg14
+
+# Segmentation mode
+# - 'kmeans': Fast K-means clustering (no training needed)
+# - 'adapter': Lightweight trainable adapter head
+# - 'full': Full BRIXEL head with attention (best quality)
+mode: "kmeans"
+
+# For K-means mode: number of segments to generate
+num_segments: 15
+
+# For adapter/full mode: number of semantic classes
+num_classes: 150
+
+# Optional: Path to custom DINOv3 weights
+# If not specified, will download from torch.hub
+weights_path: "weights/dinov3_vitb16.pth"  # e.g., "weights/dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth"
+
+# Optional: Path to trained adapter weights (for adapter/full mode)
+adapter_path: null  # e.g., "checkpoints/best_brixel_adapter.pth"
+
+# Path settings
+# To process a single image: "samples/my_image.png"
+# To process all images in a folder: "samples"
+input_path: "samples/download (5).jpeg"
+
+# Output directory for results
+output_dir: "results_brixel"

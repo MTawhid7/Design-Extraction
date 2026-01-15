@@ -1,0 +1,24 @@
+# Use the PyTorch index for CUDA 12.8, which is compatible with torch 2.9.0
+--index-url https://download.pytorch.org/whl/cu128
+
+# Per official releases, torch 2.9.0 is paired with torchvision 0.24.0
+torch==2.9.0
+torchvision==0.24.0
+
+# Reset index to default for other packages
+--index-url https://pypi.org/simple
+
+# Other dependencies with versions known to be compatible
+Pillow==10.3.0
+opencv-python-headless==4.9.0.80
+scikit-image==0.22.0
+scikit-learn==1.5.0
+scipy==1.13.1
+matplotlib==3.8.2
+timm==0.9.16
+pandas==2.2.2
+requests==2.32.4
+numpy>=1.26.0,<2.0
+PyYAML==6.0.1
+torchmetrics==1.4.0
+termcolor==1.1.0
