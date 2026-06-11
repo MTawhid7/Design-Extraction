@@ -2,7 +2,7 @@
 --index-url https://download.pytorch.org/whl/cu128
 
 # Per official releases, torch 2.9.0 is paired with torchvision 0.24.0
-torch==2.9.0
+torch==2.11.0+cu128
 torchvision==0.24.0
 
 # Reset index to default for other packages
